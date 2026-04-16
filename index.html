@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Pelajaran MAM 1 Karangasem Paciran</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 10px 25px;
+            border-radius: 50px;
+            color: white;
+            font-size: 0.95rem;
+            margin-top: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .legend-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        /* Schedule Container */
+        .schedule-wrapper {
+            overflow-x: auto;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 18px 15px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            text-align: center;
+            border-right: 1px solid rgba(255,255,255,0.2);
+        }
+
+        th:first-child {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            width: 120px;
+        }
+
+        th.senin { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        th.selasa { background: linear-gradient(135deg, #3498db, #2980b9); }
+        th.rabu { background: linear-gradient(135deg, #27ae60, #229954); }
+        th.kamis { background: linear-gradient(135deg, #f39c12, #d68910); }
+        th.sabtu { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+
+        td {
+            padding: 16px 12px;
+            text-align: center;
+            border-bottom: 1px solid #ecf0f1;
+            border-right: 1px solid #ecf0f1;
+            vertical-align: middle;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        td:first-child {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        tr:hover td:not(:first-child) {
+            transform: scale(1.02);
+            z-index: 5;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        /* Day Columns */
+        td.senin { background: linear-gradient(135deg, #ffebee, #ffcdd2); }
+        td.selasa { background: linear-gradient(135deg, #e3f2fd, #bbdefb); }
+        td.rabu { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); }
+        td.kamis { background: linear-gradient(135deg, #fff8e1, #ffecb3); }
+        td.sabtu { background: linear-gradient(135deg, #f3e5f5, #e1bee7); }
+
+        /* Subject Card */
+        .subject-card {
+            background: white;
+            padding: 12px 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            height: 100%;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .subject-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #2c3e50;
+            line-height: 1.3;
+        }
+
+        .teacher-name {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .time-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin-top: 4px;
+        }
+
+        /* Break Time */
+        .break-cell {
+            background: repeating-linear-gradient(
+                45deg,
+                #ffecd2,
+                #ffecd2 10px,
+                #fcb69f 10px,
+                #fcb69f 20px
+            ) !important;
+        }
+
+        .break-content {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #e74c3c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .break-icon {
+            font-size: 1.5rem;
+        }
+
+        /* Ceremony */
+        .ceremony-cell {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7) !important;
+        }
+
+        .ceremony-content {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #6c5ce7;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            th, td {
+                padding: 12px 8px;
+                font-size: 0.85rem;
+            }
+            
+            .subject-card {
+                min-height: 80px;
+                padding: 8px 6px;
+            }
+            
+            .subject-name {
+                font-size: 0.85rem;
+            }
+            
+            .teacher-name {
+                font-size: 0.75rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .subtitle {
+                font-size: 0.9rem;
+            }
+            
+            .legend {
+                gap: 8px;
+            }
+            
+            .legend-item {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+            
+            th, td {
+                padding: 10px 6px;
+                font-size: 0.75rem;
+            }
+            
+            .subject-card {
+                min-height: 70px;
+                padding: 6px 4px;
+            }
+            
+            .time-badge {
+                font-size: 0.65rem;
+                padding: 2px 6px;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+            animation: fadeInUp 0.8s ease-out 0.6s both;
+        }
+
+        /* Current Time Highlight */
+        .current-period {
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 0 3px #ffd700, 0 0 20px #ffd700 !important;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 3px #ffd700, 0 0 20px #ffd700;
+            }
+            50% {
+                box-shadow: 0 0 0 6px #ffd700, 0 0 30px #ffd700;
+            }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e50;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📚 Jadwal Pelajaran MAM 1 Karangasem Paciran</h1>
+            <p class="subtitle">Tahun Ajaran 2024/2025</p>
+            <div class="info-badge">
+                ⏰ Jam Pelajaran: 07:00 - 12:40 | 🕐 Durasi: 40 Menit/Mapel | ☕ Istirahat: 09:40 - 10:00
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="color-box" style="background: linear-gradient(135deg, #e74c3c, #c0392b);"></div>
+                <span>Senin</span>
+            </div>
+            <div class="legend-item">
+                <div class="color-box" style="background: linear-gradient(135deg, #3498db, #2980b9);"></div>
+                <span>Selasa</span>
+            </div>
+            <div class="legend-item">
+                <div class="color-box" style="background: linear-gradient(135deg, #27ae60, #229954);"></div>
+                <span>Rabu</span>
+            </div>
+            <div class="legend-item">
+                <div class="color-box" style="background: linear-gradient(135deg, #f39c12, #d68910);"></div>
+                <span>Kamis</span>
+            </div>
+            <div class="legend-item">
+                <div class="color-box" style="background: linear-gradient(135deg, #9b59b6, #8e44ad);"></div>
+                <span>Sabtu</span>
+            </div>
+        </div>
+
+        <!-- Schedule Table -->
+        <div class="schedule-wrapper">
+            <table id="scheduleTable">
+                <thead>
+                    <tr>
+                        <th>Waktu</th>
+                        <th class="senin">Senin</th>
+                        <th class="selasa">Selasa</th>
+                        <th class="rabu">Rabu</th>
+                        <th class="kamis">Kamis</th>
+                        <th class="sabtu">Sabtu</th>
+                    </tr>
+                </thead>
+                <tbody id="scheduleBody">
+                    <!-- Generated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>🏫 Madrasah Aliyah Muhammadiyah 1 Karangasem Paciran | © 2024</p>
+            <p style="margin-top: 5px; font-size: 0.8rem;">Jumat Libur | Sabtu Ada Upacara Bendera</p>
+        </div>
+    </div>
+
+    <script>
+        // Data Mata Pelajaran
+        const subjects = [
+            'Matematika',
+            'Bahasa Indonesia',
+            'IPA (Fisika)',
+            'IPA (Biologi)',
+            'IPS (Sejarah)',
+            'IPS (Geografi)',
+            'IPS (Ekonomi)',
+            'Bahasa Inggris',
+            'Fiqih',
+            'Aqidah Akhlak',
+            'Al-Quran Hadits',
+            'SKI (Sejarah Kebudayaan Islam)',
+            'Bahasa Arab',
+            'PKKN (Pendidikan Kewarganegaraan)',
+            'Seni Budaya',
+            'PJOK (Pendidikan Jasmani)',
+            'Prakarya',
+            'Informatika',
+            'TIK'
+        ];
+
+        // Data Guru
+        const teachers = [
+            'H. Ahmad Fauzi, S.Pd.',
+            'Ibu Siti Nurhaliza, M.Pd.',
+            'Bpk. Muhammad Rizki, S.Pd.I',
+            'Ibu Fatimah Azzahra, S.Pd',
+            'Bpk. Abdul Rahman, M.Pd',
+            'Ibu Khadijah, S.Ag',
+            'Bpk. Umar Bakri, S.Pd',
+            'Ibu Aisyah Putri, M.Si',
+            'Bpk. Hasan Basri, S.Kom',
+            'Ibu Zainab Al-Makmun, S.Pd',
+            'Bpk. Ibrahim Khalil, M.Pd.I',
+            'Ibu Maryam Hidayati, S.Pd',
+            'Bpk. Yusuf Abdullah, S.Pd',
+            'Ibu Khadijah Zahra, M.A',
+            'Bpk. Ali Akbar, S.Pd.I',
+            'Ibu Nurlaila Dewi, S.Pd',
+            'Bpk. Muhammad Ihsan, M.Pd',
+            'Ibu Siti Aminah, S.Ag'
+        ];
+
+        // Jadwal Waktu
+        const timeSlots = [
+            { period: 1, startTime: '07:00', endTime: '07:40' },
+            { period: 2, startTime: '07:40', endTime: '08:20' },
+            { period: 3, startTime: '08:20', endTime: '09:00' },
+            { period: 4, startTime: '09:00', endTime: '09:40' },
+            { period: 'break', startTime: '09:40', endTime: '10:00', isBreak: true },
+            { period: 5, startTime: '10:00', endTime: '10:40' },
+            { period: 6, startTime: '10:40', endTime: '11:20' },
+            { period: 7, startTime: '11:20', endTime: '12:00' },
+            { period: 8, startTime: '12:00', endTime: '12:40' }
+        ];
+
+        const days = ['senin', 'selasa', 'rabu', 'kamis', 'sabtu'];
+
+        // Function to get random item from array
+        function getRandomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Function to shuffle array
+        function shuffleArray(arr) {
+            const shuffled = [...arr];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Generate schedule data
+        function generateSchedule() {
+            const schedule = {};
+            
+            days.forEach(day => {
+                schedule[day] = {};
+                
+                if (day === 'sabtu') {
+                    // Sabtu has ceremony at 07:00-07:40
+                    schedule[day][1] = { isCeremony: true };
+                    
+                    // Generate subjects for remaining periods (periods 2-8)
+                    const shuffledSubjects = shuffleArray(subjects).slice(0, 7);
+                    const shuffledTeachers = shuffleArray(teachers);
+                    
+                    let subjectIndex = 0;
+                    for (let period = 2; period <= 8; period++) {
+                        if (!timeSlots.find(t => t.period === period)?.isBreak) {
+                            schedule[day][period] = {
+                                subject: shuffledSubjects[subjectIndex],
+                                teacher: shuffledTeachers[subjectIndex % shuffledTeachers.length]
+                            };
+                            subjectIndex++;
+                        } else {
+                            schedule[day][period] = { isBreak: true };
+                        }
+                    }
+                } else {
+                    // Other days: normal schedule
+                    const shuffledSubjects = shuffleArray(subjects).slice(0, 7);
+                    const shuffledTeachers = shuffleArray(teachers);
+                    
+                    let subjectIndex = 0;
+                    timeSlots.forEach(slot => {
+                        if (slot.isBreak) {
+                            schedule[day][slot.period] = { isBreak: true };
+                        } else {
+                            schedule[day][slot.period] = {
+                                subject: shuffledSubjects[subjectIndex],
+                                teacher: shuffledTeachers[subjectIndex % shuffledTeachers.length]
+                            };
+                            subjectIndex++;
+                        }
+                    });
+                }
+            });
+            
+            return schedule;
+        }
+
+        // Render schedule table
+        function renderSchedule() {
+            const tbody = document.getElementById('scheduleBody');
+            const scheduleData = generateSchedule();
+            
+            timeSlots.forEach(slot => {
+                const row = document.createElement('tr');
+                
+                // Time column
+                const timeCell = document.createElement('td');
+                if (slot.isBreak) {
+                    timeCell.innerHTML = `<strong>${slot.startTime} - ${slot.endTime}</strong><br><small>Istirahat</small>`;
+                } else if (slot.period === 1) {
+                    timeCell.innerHTML = `<strong>${slot.startTime} - ${slot.endTime}</strong><br><small>Jam ke-${slot.period}</small>`;
+                } else {
+                    timeCell.innerHTML = `<strong>${slot.startTime} - ${slot.endTime}</strong><br><small>Jam ke-${slot.period}</small>`;
+                }
+                row.appendChild(timeCell);
+                
+                // Day columns
+                days.forEach(day => {
+                    const cell = document.createElement('td');
+                    cell.className = day;
+                    
+                    const dayData = scheduleData[day][slot.period];
+                    
+                    if (dayData?.isCeremony) {
+                        cell.className += ' ceremony-cell';
+                        cell.innerHTML = `
+                            <div class="ceremony-content tooltip" data-tooltip="Upacara Bendera">
+                                🇮🇩<br>
+                                <strong>Upacara</strong><br>
+                                <small>Bendera</small>
+                            </div>
+                        `;
+                    } else if (dayData?.isBreak) {
+                        cell.className += ' break-cell';
+                        cell.innerHTML = `
+                            <div class="break-content">
+                                <span class="break-icon">☕</span>
+                                <strong>Istirahat</strong>
+                                <small>20 Menit</small>
+                            </div>
+                        `;
+                    } else if (dayData?.subject) {
+                        cell.innerHTML = `
+                            <div class="subject-card tooltip" data-tooltip="${dayData.teacher}">
+                                <div class="subject-name">${dayData.subject}</div>
+                                <div class="teacher-name">${dayData.teacher.split(',')[0]}</div>
+                                <span class="time-badge">${slot.startTime}-${slot.endTime}</span>
+                            </div>
+                        `;
+                    }
+                    
+                    row.appendChild(cell);
+                });
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSchedule();
+            
+            // Add current time highlight (optional feature)
+            highlightCurrentPeriod();
+        });
+
+        // Highlight current period based on current time
+        function highlightCurrentPeriod() {
+            const now = new Date();
+            const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const currentDay = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'][now.getDay()];
+            
+            if (days.includes(currentDay)) {
+                timeSlots.forEach((slot, index) => {
+                    if (!slot.isBreak && currentTime >= slot.startTime && currentTime <= slot.endTime) {
+                        setTimeout(() => {
+                            const rows = document.querySelectorAll('#scheduleBody tr');
+                            if (rows[index]) {
+                                const cells = rows[index].querySelectorAll('td');
+                                const dayIndex = days.indexOf(currentDay);
+                                if (cells[dayIndex + 1]) {
+                                    const card = cells[dayIndex + 1].querySelector('.subject-card');
+                                    if (card) {
+                                        card.classList.add('current-period');
+                                    }
+                                }
+                            }
+                        }, 100);
+                    }
+                });
+            }
+        }
+
+        // Refresh highlight every minute
+        setInterval(highlightCurrentPeriod, 60000);
+    </script>
+</body>
+</html>
